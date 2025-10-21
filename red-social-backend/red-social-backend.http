@@ -1,0 +1,6 @@
+@red_social_backend_HostAddress = http://localhost:5151
+
+GET {{red_social_backend_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
