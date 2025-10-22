@@ -12,6 +12,7 @@ using red_social_backend.Core.Domain.interfaces;
 using red_social_backend.Infrastructure.Data;
 using red_social_backend.Infrastructure.Security;
 using red_social_backend.WebApi.Filters;
+using red_social_backend.Infrastructure.repositories;
 var builder = WebApplication.CreateBuilder(args);
 
 // Database
@@ -22,6 +23,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<IPersonRepository, PersonRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IPasswordHasher, BcryptPasswordHasher>();
+builder.Services.AddScoped<IJwtTokenServiceRepository, JwtTokenService>();
+builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 
 // FluentValidation
 builder.Services.AddValidatorsFromAssemblyContaining<CreateUserWithPersonDtoValidator>();

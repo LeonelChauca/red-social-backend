@@ -27,6 +27,8 @@ namespace red_social_backend.Core.Domain.Entities
         public int IdPersona { get; set; }
         public required Persona Persona { get; set; }
 
+        public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
+
 
     }
 }

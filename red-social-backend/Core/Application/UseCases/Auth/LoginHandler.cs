@@ -14,11 +14,14 @@ namespace red_social_backend.Core.Application.UseCases.Auth
     {
         private readonly IUserRepository _userRepository;
         private readonly IPasswordHasher _passwordHasher;
-        public LoginHandler(IUserRepository userRepository, IPasswordHasher passwordHasher)
+        private readonly IJwtTokenServiceRepository _tokenService;
+        private readonly IRefreshTokenRepository _refreshTokenRepository;
+        public LoginHandler(IUserRepository userRepository, IPasswordHasher passwordHasher, IJwtTokenServiceRepository tokenService, IRefreshTokenRepository refreshTokenRepository)
         {
             _userRepository = userRepository;
             _passwordHasher = passwordHasher;
-
+            _tokenService = tokenService;
+            _refreshTokenRepository = refreshTokenRepository;
         }
 
         public async Task<ResponseLoginDto?> Handle(LoginCommand request, CancellationToken cancellationToken)
@@ -39,6 +42,11 @@ namespace red_social_backend.Core.Application.UseCases.Auth
                 throw new UnauthorizedAccessException("Credenciales Incorrectas");
             }
 
+            var accessToken = _tokenService.generateAccessToken(user.IdUsuario, user.NombreUsuario);
+
+            var refreshToken= await _refreshTokenRepository.CreateRefreshToken(user.IdUsuario);
+
+
             return new ResponseLoginDto
             {
                 Persona=
@@ -58,7 +66,9 @@ namespace red_social_backend.Core.Application.UseCases.Auth
                         NombreUsuario = user.NombreUsuario,
                         Rol = user.Rol
                     }
-                }
+                },
+                AccessToken = accessToken,
+                RefreshToken=refreshToken
             };
         }
     }

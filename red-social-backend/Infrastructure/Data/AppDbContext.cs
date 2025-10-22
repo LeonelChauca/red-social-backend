@@ -10,6 +10,8 @@ namespace red_social_backend.Infrastructure.Data
         public DbSet<Persona> Personas => Set<Persona>();
         public DbSet<User> Users => Set<User>();
 
+        public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<User>()
@@ -17,6 +19,15 @@ namespace red_social_backend.Infrastructure.Data
                 .WithOne(p => p.User)
                 .HasForeignKey<User>(u => u.IdPersona)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<User>()
+                .HasMany(u => u.RefreshTokens)
+                .WithOne(rt => rt.User)
+                .HasForeignKey(rt => rt.UserId);
+
+            modelBuilder.Entity<RefreshToken>()
+                .HasIndex(rt => rt.Token)
+                .IsUnique();
 
             base.OnModelCreating(modelBuilder);
         }

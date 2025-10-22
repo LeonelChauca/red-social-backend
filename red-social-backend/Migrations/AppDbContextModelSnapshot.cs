@@ -75,6 +75,44 @@ namespace red_social_backend.Migrations
                     b.ToTable("persona");
                 });
 
+            modelBuilder.Entity("red_social_backend.Core.Domain.Entities.RefreshToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("Id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("Created_at");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("Expires_at");
+
+                    b.Property<bool>("IsRevoked")
+                        .HasColumnType("boolean")
+                        .HasColumnName("Is_revoked");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("Token");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("User_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("RefreshTokens");
+                });
+
             modelBuilder.Entity("red_social_backend.Core.Domain.Entities.User", b =>
                 {
                     b.Property<Guid>("IdUsuario")
@@ -112,6 +150,17 @@ namespace red_social_backend.Migrations
                     b.ToTable("usuario");
                 });
 
+            modelBuilder.Entity("red_social_backend.Core.Domain.Entities.RefreshToken", b =>
+                {
+                    b.HasOne("red_social_backend.Core.Domain.Entities.User", "User")
+                        .WithMany("RefreshTokens")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("red_social_backend.Core.Domain.Entities.User", b =>
                 {
                     b.HasOne("red_social_backend.Core.Domain.Entities.Persona", "Persona")
@@ -126,6 +175,11 @@ namespace red_social_backend.Migrations
             modelBuilder.Entity("red_social_backend.Core.Domain.Entities.Persona", b =>
                 {
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("red_social_backend.Core.Domain.Entities.User", b =>
+                {
+                    b.Navigation("RefreshTokens");
                 });
 #pragma warning restore 612, 618
         }
